@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Refolio — Turn your resume into a portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Caveat:wght@500;700&family=Orbitron:wght@500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --ink:#14181D; --ink-soft:#1E2530;
+      --paper:#E4DECD; --paper-card:#F7F4EA; --paper-line:#C9C0A8;
+      --stamp:#B23A2E; --stamp-dark:#8F2E24;
+      --signal:#4F9D8D;
+      --text-ink:#1E2023; --text-muted:#8B8577;
+      --text-on-dark:#EDEBE3; --text-on-dark-muted:#8A93A0;
+      --mono:'JetBrains Mono', ui-monospace, monospace;
+      --sans:'Inter', system-ui, sans-serif;
+    }
+    *{box-sizing:border-box; margin:0; padding:0;}
+    body{ font-family:var(--sans); background:var(--ink); color:var(--text-on-dark); -webkit-font-smoothing:antialiased; }
+    a{color:inherit;}
+
+    nav{ display:flex; align-items:center; justify-content:space-between; padding:22px 40px; max-width:1400px; margin:0 auto; }
+    .logo{ font-family:var(--mono); font-weight:700; font-size:15px; letter-spacing:0.02em; display:flex; align-items:center; gap:8px; }
+    .logo::before{ content:""; width:9px; height:9px; background:var(--stamp); display:inline-block; border-radius:50%; }
+    .nav-links{display:flex; gap:32px; font-size:14px; color:var(--text-on-dark-muted);}
+    .nav-links a:hover{color:var(--text-on-dark);}
+    .nav-cta{ font-family:var(--mono); font-size:13px; font-weight:500; border:1px solid rgba(237,235,227,0.25); padding:8px 16px; border-radius:3px; transition:border-color .15s, background .15s; }
+    .nav-cta:hover{border-color:var(--signal); background:rgba(79,157,141,0.1);}
+
+    .hero{ display:grid; grid-template-columns:1fr 1fr; max-width:1400px; margin:0 auto; padding:20px 40px 80px; align-items:start; }
+    .eyebrow{ font-family:var(--mono); font-size:12px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-on-dark-muted); margin-bottom:18px; display:flex; align-items:center; gap:10px; }
+    .eyebrow span.line{width:24px; height:1px; background:var(--text-on-dark-muted); display:inline-block;}
+    .hero-left{padding-right:56px;}
+    h1{ font-weight:800; font-size:40px; line-height:1.08; letter-spacing:-0.02em; margin-bottom:16px; }
+    h1 em{ font-style:normal; color:var(--signal); }
+    .hero-sub{ font-size:15.5px; line-height:1.6; color:var(--text-on-dark-muted); max-width:440px; margin-bottom:28px; }
+
+    .intake{ background:var(--paper); border-radius:6px; padding:26px; position:relative; color:var(--text-ink); }
+    .intake::before{ content:""; position:absolute; top:0; bottom:0; right:-1px; width:0; border-right:2px dashed var(--paper-line); }
+    .intake-label{ font-family:var(--mono); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-muted); margin-bottom:12px; display:flex; justify-content:space-between; }
+
+    .upload-row{display:grid; grid-template-columns:1fr 108px; gap:12px; margin-bottom:16px;}
+    .dropzone{ background:var(--paper-card); border:1.5px dashed var(--paper-line); border-radius:5px; padding:24px 16px; text-align:center; cursor:pointer; transition:border-color .15s, background .15s; }
+    .dropzone.drag-over, .dropzone:hover{ border-color:var(--stamp); background:#FBF8EF; }
+    .dropzone .icon{ width:28px; height:28px; margin:0 auto 10px; }
+    .dropzone .icon svg{width:100%; height:100%;}
+    .dz-title{font-weight:600; font-size:13.5px; margin-bottom:3px;}
+    .dz-sub{font-size:11.5px; color:var(--text-muted);}
+    .dz-filename{ font-family:var(--mono); font-size:11.5px; color:var(--stamp-dark); margin-top:8px; display:none; }
+    input[type=file]{display:none;}
+
+    .photo-drop{ background:var(--paper-card); border:1.5px dashed var(--paper-line); border-radius:50%; width:108px; height:108px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:border-color .15s, background .15s; overflow:hidden; position:relative; flex-direction:column; }
+    .photo-drop:hover, .photo-drop.drag-over{ border-color:var(--stamp); background:#FBF8EF; }
+    .photo-drop img{ width:100%; height:100%; object-fit:cover; display:none; }
+    .photo-drop .icon{ width:22px; height:22px; margin-bottom:4px; }
+    .photo-drop .icon svg{width:100%; height:100%;}
+    .photo-drop .p-label{ font-size:9.5px; color:var(--text-muted); font-weight:600; text-align:center; padding:0 6px; line-height:1.2;}
+
+    .field-row{margin-bottom:16px;}
+    .field-label{ font-family:var(--mono); font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .chip-group{display:flex; flex-wrap:wrap; gap:8px;}
+    .chip{ font-size:12.5px; font-weight:500; padding:7px 13px; border-radius:20px; border:1px solid var(--paper-line); background:var(--paper-card); cursor:pointer; transition:all .15s; }
+    .chip:hover{border-color:var(--stamp);}
+    .chip.active{ background:var(--text-ink); color:var(--paper-card); border-color:var(--text-ink); }
+
+    .theme-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+    .theme-swatch{ border-radius:5px; padding:10px 8px 8px; border:1.5px solid var(--paper-line); cursor:pointer; transition:all .15s; text-align:left; background:var(--paper-card); }
+    .theme-swatch:hover{border-color:var(--stamp);}
+    .theme-swatch.active{border-color:var(--stamp); box-shadow:0 0 0 1px var(--stamp);}
+    .swatch-bar{height:16px; border-radius:3px; margin-bottom:7px; position:relative; overflow:hidden;}
+    .theme-swatch .t-name{font-size:11px; font-weight:700;}
+    .theme-swatch .t-desc{font-size:9.5px; color:var(--text-muted); margin-top:1px;}
+
+    .customize-toggle{ font-family:var(--mono); font-size:10.5px; color:var(--stamp-dark); cursor:pointer; text-decoration:underline; text-underline-offset:2px; background:none; border:none; padding:0; }
+    .customize-panel{ display:none; background:var(--paper-card); border:1px solid var(--paper-line); border-radius:5px; padding:14px; margin-top:10px; }
+    .customize-panel.open{display:block;}
+    .cz-row{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+    .cz-row:last-child{margin-bottom:0;}
+    .cz-label{font-size:12px; font-weight:500;}
+    select.cz-select{ font-family:var(--sans); font-size:12px; padding:5px 8px; border-radius:4px; border:1px solid var(--paper-line); background:#fff; }
+    input[type=color]{ width:32px; height:26px; border:1px solid var(--paper-line); border-radius:4px; padding:0; cursor:pointer; background:none; }
+    .cz-reset{ font-family:var(--mono); font-size:10.5px; color:var(--text-muted); background:none; border:none; cursor:pointer; text-decoration:underline; margin-top:10px; }
+
+    .generate-btn{ width:100%; margin-top:20px; font-family:var(--mono); font-weight:600; font-size:13.5px; letter-spacing:0.02em; background:var(--stamp); color:#fff; border:none; border-radius:5px; padding:14px; cursor:pointer; transition:background .15s, transform .1s; display:flex; align-items:center; justify-content:center; gap:10px; }
+    .generate-btn:hover{background:var(--stamp-dark);}
+    .generate-btn:active{transform:scale(0.99);}
+    .generate-btn:disabled{background:#B7AD97; cursor:not-allowed;}
+
+    .progress-wrap{margin-top:16px; display:none;}
+    .progress-step{ font-family:var(--mono); font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:8px; padding:5px 0; opacity:0.4; transition:opacity .2s; }
+    .progress-step.active{opacity:1; color:var(--text-ink); font-weight:600;}
+    .progress-step.done{opacity:0.7;}
+    .progress-step .dot{width:6px; height:6px; border-radius:50%; background:var(--paper-line); flex-shrink:0;}
+    .progress-step.active .dot{background:var(--stamp);}
+    .progress-step.done .dot{background:var(--signal);}
+
+    .fact-note{ font-size:11px; color:var(--text-muted); line-height:1.5; margin-top:16px; padding-top:14px; border-top:1px solid var(--paper-line); }
+    .fact-note strong{color:var(--text-ink);}
+
+    .hero-right{ display:flex; flex-direction:column; justify-content:center; padding-left:56px; position:sticky; top:24px; }
+    .browser-mock{ background:var(--ink-soft); border-radius:8px; border:1px solid rgba(237,235,227,0.1); overflow:hidden; box-shadow:0 30px 60px -20px rgba(0,0,0,0.5); }
+    .browser-chrome{ background:#232A36; padding:10px 14px; display:flex; align-items:center; gap:8px; }
+    .chrome-dot{width:9px; height:9px; border-radius:50%; background:#3B4453;}
+    .chrome-url{ font-family:var(--mono); font-size:11px; color:var(--text-on-dark-muted); background:#1A2029; border-radius:4px; padding:5px 12px; margin-left:8px; flex:1; }
+
+    /* ---------- PREVIEW CANVAS (theme-differentiated) ---------- */
+    .preview-canvas{ position:relative; padding:34px 30px; min-height:400px; overflow:hidden; transition:background .3s, color .3s; font-family:var(--sans); }
+    .p-inner{ position:relative; z-index:2; }
+    .p-top{ display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+    .p-avatar{ width:52px; height:52px; border-radius:50%; background:rgba(128,128,128,0.25); background-size:cover; background-position:center; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:10px; opacity:0.5; }
+    .p-name{font-weight:800; font-size:21px; margin-bottom:3px;}
+    .p-role{font-family:var(--mono); font-size:11px; opacity:0.8;}
+    .p-bio{ font-size:12.5px; line-height:1.65; opacity:0.92; margin-bottom:16px; max-width:340px; }
+    .p-tags{display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap;}
+    .p-tag{ font-family:var(--mono); font-size:10px; padding:4px 9px; border-radius:12px; border:1px solid currentColor; opacity:0.75; }
+    .p-card{ padding:12px 14px; border-radius:6px; opacity:0.95; font-size:11.5px; }
+    .p-card-title{font-weight:700; margin-bottom:3px; font-size:12px;}
+
+    /* Matrix */
+    .matrix-rain{ position:absolute; inset:0; z-index:1; overflow:hidden; opacity:0.5; }
+    .matrix-rain span{ position:absolute; top:-100%; font-family:var(--mono); font-size:12px; color:#00FF41; white-space:pre; line-height:1.1; animation:matrixFall linear infinite; text-shadow:0 0 6px #00FF41; }
+    @keyframes matrixFall{ from{transform:translateY(0);} to{transform:translateY(220%);} }
+    [data-theme="matrix"] .p-name, [data-theme="matrix"] .p-role, [data-theme="matrix"] .p-card-title{ text-shadow:0 0 8px currentColor; }
+    [data-theme="matrix"] .p-role::before{ content:"$ "; }
+    [data-theme="matrix"] .p-name::after{ content:"_"; animation:blink 1s step-end infinite; }
+    @keyframes blink{ 50%{opacity:0;} }
+    [data-theme="matrix"] .p-card{ border:1px solid currentColor; background:rgba(0,255,65,0.06) !important; }
+
+    /* Blueprint */
+    [data-theme="blueprint"] .preview-canvas{
+      background-image:
+              repeating-linear-gradient(0deg, rgba(255,255,255,0.07) 0, rgba(255,255,255,0.07) 1px, transparent 1px, transparent 24px),
+              repeating-linear-gradient(90deg, rgba(255,255,255,0.07) 0, rgba(255,255,255,0.07) 1px, transparent 1px, transparent 24px);
+    }
+    [data-theme="blueprint"] .p-name, [data-theme="blueprint"] .p-role, [data-theme="blueprint"] .p-card-title{ text-transform:uppercase; letter-spacing:0.04em; }
+    [data-theme="blueprint"] .p-card{ border:1px dashed currentColor; background:transparent !important; }
+    [data-theme="blueprint"] .p-avatar{ border-radius:2px; border:1.5px dashed currentColor; }
+    [data-theme="blueprint"] .p-tag{ border-radius:2px; }
+    .bp-corner{ position:absolute; width:14px; height:14px; border-color:inherit; z-index:1; opacity:0.6; }
+    [data-theme="blueprint"] .bp-corner{ display:block; }
+    .bp-tl{ top:10px; left:10px; border-top:2px solid; border-left:2px solid; }
+    .bp-br{ bottom:10px; right:10px; border-bottom:2px solid; border-right:2px solid; }
+    .bp-corner{display:none;}
+
+    /* Newspaper */
+    [data-theme="newspaper"] .p-name{ font-family:'Playfair Display', serif; font-weight:800; font-size:26px; border-top:2.5px solid currentColor; border-bottom:1px solid currentColor; padding:8px 0; }
+    [data-theme="newspaper"] .p-role{ text-transform:uppercase; letter-spacing:0.1em; font-family:var(--sans); }
+    [data-theme="newspaper"] .p-bio{ font-family:'Playfair Display', serif; columns:2; column-gap:16px; font-size:11.5px; }
+    [data-theme="newspaper"] .p-bio::first-letter{ font-size:2.6em; font-weight:800; float:left; line-height:0.8; padding-right:5px; font-family:'Playfair Display', serif; }
+    [data-theme="newspaper"] .p-card{ border-top:1px solid currentColor; border-bottom:1px solid currentColor; border-radius:0; }
+    [data-theme="newspaper"] .p-tag{ border-radius:0; }
+
+    /* Notebook */
+    [data-theme="notebook"] .preview-canvas{ background-image:repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(80,110,180,0.18) 28px); }
+    [data-theme="notebook"] .preview-canvas::before{ content:""; position:absolute; top:0; bottom:0; left:38px; width:1.5px; background:rgba(190,60,60,0.35); z-index:1; }
+    [data-theme="notebook"] .p-inner{ padding-left:14px; }
+    [data-theme="notebook"] .p-name{ font-family:'Caveat', cursive; font-weight:700; font-size:32px; }
+    [data-theme="notebook"] .p-role{ font-family:'Caveat', cursive; font-size:15px; font-weight:700; opacity:0.8; }
+    [data-theme="notebook"] .p-bio{ font-family:'Caveat', cursive; font-size:16px; line-height:1.5; }
+    [data-theme="notebook"] .p-tag{ border-radius:2px; border-style:dashed; transform:rotate(-2deg); display:inline-block; }
+    [data-theme="notebook"] .p-tag:nth-child(2n){ transform:rotate(1.5deg); }
+    [data-theme="notebook"] .p-card{ border:1.5px dashed currentColor; border-radius:2px; }
+
+    /* Simple */
+    [data-theme="simple"] .p-name{ font-weight:700; font-size:22px; }
+    [data-theme="simple"] .p-role{ font-family:var(--sans); font-weight:500; opacity:0.6; }
+    [data-theme="simple"] .p-avatar{ border-radius:50%; }
+    [data-theme="simple"] .p-tag{ border-radius:6px; opacity:0.85; }
+    [data-theme="simple"] .p-card{ border:1px solid rgba(0,0,0,0.08); border-radius:10px; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+
+    /* Swiss */
+    [data-theme="swiss"] .preview-canvas::before{ content:"01"; position:absolute; top:10px; right:18px; font-family:'Space Grotesk', sans-serif; font-size:90px; font-weight:700; opacity:0.06; z-index:1; line-height:1; }
+    [data-theme="swiss"] .p-name{ font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:28px; letter-spacing:-0.02em; }
+    [data-theme="swiss"] .p-role{ text-transform:uppercase; letter-spacing:0.14em; font-family:var(--sans); font-weight:600; border-bottom:3px solid currentColor; padding-bottom:6px; display:inline-block; margin-top:2px; }
+    [data-theme="swiss"] .p-bio{ font-family:var(--sans); }
+    [data-theme="swiss"] .p-tag{ border-radius:0; border-width:1.5px; }
+    [data-theme="swiss"] .p-card{ border-radius:0; border-left:4px solid currentColor; }
+
+    .under-preview{ display:flex; justify-content:space-between; align-items:center; margin-top:16px; font-family:var(--mono); font-size:11px; color:var(--text-on-dark-muted); flex-wrap:wrap; gap:6px; }
+    .live-dot{ display:inline-flex; align-items:center; gap:6px; }
+    .live-dot .pulse{ width:6px; height:6px; border-radius:50%; background:var(--signal); animation:pulse 1.6s infinite; }
+    @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+    @media (prefers-reduced-motion:reduce){ .live-dot .pulse{animation:none;} .matrix-rain span{animation:none;} }
+
+    .steps{ max-width:1400px; margin:0 auto; padding:50px 40px 100px; border-top:1px solid rgba(237,235,227,0.1); }
+    .steps h2{ font-size:26px; font-weight:800; margin-bottom:40px; letter-spacing:-0.01em; }
+    .steps-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:28px; }
+    .step-item{border-left:2px solid rgba(237,235,227,0.12); padding-left:18px;}
+    .step-num{font-family:var(--mono); font-size:12px; color:var(--signal); margin-bottom:10px;}
+    .step-title{font-weight:700; font-size:15.5px; margin-bottom:8px;}
+    .step-desc{font-size:13.5px; color:var(--text-on-dark-muted); line-height:1.55;}
+
+    footer{ text-align:center; padding:30px; font-family:var(--mono); font-size:11.5px; color:var(--text-on-dark-muted); border-top:1px solid rgba(237,235,227,0.08); }
+
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr; padding:20px 20px 60px;}
+      .hero-left{padding-right:0; margin-bottom:40px;}
+      .hero-right{padding-left:0; position:static;}
+      .intake::before{display:none;}
+      .theme-grid{grid-template-columns:repeat(2,1fr);}
+      .steps-grid{grid-template-columns:1fr 1fr; row-gap:32px;}
+      nav{padding:18px 20px;}
+      .nav-links{display:none;}
+      h1{font-size:30px;}
+      .upload-row{grid-template-columns:1fr; }
+      .photo-drop{width:100%; height:70px; border-radius:8px; flex-direction:row; gap:8px;}
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">REFOLIO</div>
+  <div class="nav-links"><a href="#">Themes</a><a href="#">Examples</a><a href="#">Pricing</a></div>
+  <a class="nav-cta" href="#">Sign in</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-left">
+    <div class="eyebrow"><span class="line"></span>RESUME IN → PORTFOLIO OUT</div>
+    <h1>Your resume,<br>rebuilt as a <em>site</em>.</h1>
+    <p class="hero-sub">Upload a resume, add a photo, pick a theme — or fully customize the colors and type. Generated from what's actually on the page, nothing invented.</p>
+
+    <div class="intake">
+      <div class="intake-label"><span>01 — UPLOAD</span><span id="statusLabel">AWAITING FILE</span></div>
+
+      <div class="upload-row">
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept=".pdf,.doc,.docx">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#8B8577" stroke-width="1.5"><path d="M12 3v12m0-12l-4 4m4-4l4 4M5 17v2a2 2 0 002 2h10a2 2 0 002-2v-2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="dz-title">Drop your resume</div>
+          <div class="dz-sub">PDF or DOCX</div>
+          <div class="dz-filename" id="fileName"></div>
+        </div>
+        <div class="photo-drop" id="photoDrop">
+          <input type="file" id="photoInput" accept="image/*">
+          <img id="photoPreview" alt="">
+          <div class="icon" id="photoIcon"><svg viewBox="0 0 24 24" fill="none" stroke="#8B8577" stroke-width="1.5"><circle cx="12" cy="8" r="3.2" stroke-linecap="round"/><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4" stroke-linecap="round"/></svg></div>
+          <div class="p-label" id="photoLabel">Photo (optional)</div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <span class="field-label">02 — Portfolio type</span>
+        <div class="chip-group" id="typeChips"></div>
+      </div>
+
+      <div class="field-row">
+        <span class="field-label"><span>03 — Theme</span><button class="customize-toggle" id="customizeToggle">Customize</button></span>
+        <div class="theme-grid" id="themeGrid"></div>
+
+        <div class="customize-panel" id="customizePanel">
+          <div class="cz-row">
+            <span class="cz-label">Font</span>
+            <select class="cz-select" id="fontSelect">
+              <option value="'Inter', sans-serif">Sans — Inter</option>
+              <option value="'Playfair Display', serif">Serif — Playfair</option>
+              <option value="'JetBrains Mono', monospace">Mono — JetBrains</option>
+              <option value="'Caveat', cursive">Handwritten — Caveat</option>
+              <option value="'Orbitron', sans-serif">Display — Orbitron</option>
+              <option value="'Space Grotesk', sans-serif">Grotesk — Space</option>
+            </select>
+          </div>
+          <div class="cz-row"><span class="cz-label">Background</span><input type="color" id="bgColor"></div>
+          <div class="cz-row"><span class="cz-label">Text color</span><input type="color" id="textColor"></div>
+          <div class="cz-row"><span class="cz-label">Accent color</span><input type="color" id="accentColor"></div>
+          <button class="cz-reset" id="czReset">Reset to theme default</button>
+        </div>
+      </div>
+
+      <button class="generate-btn" id="generateBtn"><span id="btnLabel">GENERATE PORTFOLIO</span></button>
+
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-step" data-step="0"><span class="dot"></span>Parsing resume structure</div>
+        <div class="progress-step" data-step="1"><span class="dot"></span>Extracting verifiable claims</div>
+        <div class="progress-step" data-step="2"><span class="dot"></span>Writing portfolio copy</div>
+        <div class="progress-step" data-step="3"><span class="dot"></span>Checking copy against source facts</div>
+        <div class="progress-step" data-step="4"><span class="dot"></span>Rendering theme</div>
+      </div>
+
+      <div class="fact-note"><strong>No fabrication policy.</strong> Every line generated is checked against the facts extracted from your resume. Nothing appears that isn't traceable back to your source document.</div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="browser-mock">
+      <div class="browser-chrome"><span class="chrome-dot"></span><span class="chrome-dot"></span><span class="chrome-dot"></span><div class="chrome-url" id="chromeUrl">yourname.refol.io</div></div>
+      <div class="preview-canvas" id="previewCanvas" data-theme="matrix">
+        <div class="matrix-rain" id="matrixRain"></div>
+        <span class="bp-corner bp-tl"></span><span class="bp-corner bp-br"></span>
+        <div class="p-inner">
+          <div class="p-top">
+            <div class="p-avatar" id="pAvatar">IMG</div>
+            <div><div class="p-name" id="pName">Your Name</div><div class="p-role" id="pRole">Software Engineer</div></div>
+          </div>
+          <div class="p-bio" id="pBio">Designing and building products end to end, from early concept through shipped, polished experiences that people actually enjoy using.</div>
+          <div class="p-tags" id="pTags"><span class="p-tag">Design</span><span class="p-tag">Strategy</span><span class="p-tag">Delivery</span></div>
+          <div class="p-card"><div class="p-card-title">Featured project</div><div id="pCardBody">A tool that helped a small team move from idea to launch in weeks, not months.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="under-preview"><span class="live-dot"><span class="pulse"></span>LIVE PREVIEW</span><span id="themeLabel">THEME: MATRIX</span></div>
+  </div>
+</section>
+
+<section class="steps">
+  <h2>How it works</h2>
+  <div class="steps-grid">
+    <div class="step-item"><div class="step-num">01</div><div class="step-title">Upload</div><div class="step-desc">Drop in your resume and, optionally, a photo. We extract every fact into a structured record.</div></div>
+    <div class="step-item"><div class="step-num">02</div><div class="step-title">Rewrite</div><div class="step-desc">Your bullet points become portfolio copy: a headline, a bio, project write-ups — same facts, better prose.</div></div>
+    <div class="step-item"><div class="step-num">03</div><div class="step-title">Verify</div><div class="step-desc">Every generated sentence is checked against the original resume. Anything unverifiable gets flagged, not published.</div></div>
+    <div class="step-item"><div class="step-num">04</div><div class="step-title">Publish</div><div class="step-desc">Pick a theme, customize the details, download the static site, or host it on a free subdomain.</div></div>
+  </div>
+</section>
+
+<footer>REFOLIO — built with facts, not fluff</footer>
+
+<script>
+  const themeList = [
+    { key:'matrix',     label:'Matrix',     desc:'Digital rain',     bg:'#000000', text:'#00FF41', accent:'#00FF41', font:"'JetBrains Mono', monospace" },
+    { key:'blueprint',  label:'Blueprint',  desc:'Technical grid',   bg:'#0B2545', text:'#D6E4F0', accent:'#7FB2E5', font:"'JetBrains Mono', monospace" },
+    { key:'newspaper',  label:'Newspaper',  desc:'Broadsheet serif', bg:'#F7F3E8', text:'#1A1A1A', accent:'#8B0000', font:"'Playfair Display', serif" },
+    { key:'notebook',   label:'Notebook',   desc:'Handwritten',      bg:'#FDFBF3', text:'#2B2B2B', accent:'#3B5BA5', font:"'Caveat', cursive" },
+    { key:'simple',     label:'Simple',     desc:'Clean & common',   bg:'#FFFFFF', text:'#1A1A1A', accent:'#2F6FED', font:"'Inter', sans-serif" },
+    { key:'swiss',      label:'Swiss',      desc:'Bold grid',        bg:'#FFFFFF', text:'#111111', accent:'#E30613', font:"'Space Grotesk', sans-serif" }
+  ];
+  const types = ['Developer','Designer','Product/PM','Writer','Marketing','Academic','General'];
+
+  let currentTheme = themeList[0];
+  let customOverride = { font:null, bg:null, text:null, accent:null };
+
+  /* type chips */
+  const typeChipsEl = document.getElementById('typeChips');
+  types.forEach((t,i) => {
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (i===0 ? ' active':'');
+    chip.textContent = t;
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('#typeChips .chip').forEach(c=>c.classList.remove('active'));
+      chip.classList.add('active');
+      document.getElementById('pRole').textContent = t;
+    });
+    typeChipsEl.appendChild(chip);
+  });
+
+  /* theme grid */
+  const themeGridEl = document.getElementById('themeGrid');
+  themeList.forEach((t,i) => {
+    const sw = document.createElement('div');
+    sw.className = 'theme-swatch' + (i===0 ? ' active':'');
+    sw.innerHTML = `<div class="swatch-bar" style="background:linear-gradient(90deg, ${t.bg}, ${t.accent})"></div><div class="t-name">${t.label}</div><div class="t-desc">${t.desc}</div>`;
+    sw.addEventListener('click', () => {
+      document.querySelectorAll('.theme-swatch').forEach(s=>s.classList.remove('active'));
+      sw.classList.add('active');
+      currentTheme = t;
+      customOverride = { font:null, bg:null, text:null, accent:null };
+      syncCustomizeInputs();
+      render();
+    });
+    themeGridEl.appendChild(sw);
+  });
+
+  /* customize panel */
+  const customizeToggle = document.getElementById('customizeToggle');
+  const customizePanel = document.getElementById('customizePanel');
+  customizeToggle.addEventListener('click', () => customizePanel.classList.toggle('open'));
+
+  const fontSelect = document.getElementById('fontSelect');
+  const bgColor = document.getElementById('bgColor');
+  const textColor = document.getElementById('textColor');
+  const accentColor = document.getElementById('accentColor');
+
+  function syncCustomizeInputs(){
+    fontSelect.value = currentTheme.font;
+    bgColor.value = currentTheme.bg.length===7 ? currentTheme.bg : '#000000';
+    textColor.value = currentTheme.text.length===7 ? currentTheme.text : '#ffffff';
+    accentColor.value = currentTheme.accent.length===7 ? currentTheme.accent : '#ff0000';
+  }
+  syncCustomizeInputs();
+
+  fontSelect.addEventListener('change', () => { customOverride.font = fontSelect.value; render(); });
+  bgColor.addEventListener('input', () => { customOverride.bg = bgColor.value; render(); });
+  textColor.addEventListener('input', () => { customOverride.text = textColor.value; render(); });
+  accentColor.addEventListener('input', () => { customOverride.accent = accentColor.value; render(); });
+  document.getElementById('czReset').addEventListener('click', () => {
+    customOverride = { font:null, bg:null, text:null, accent:null };
+    syncCustomizeInputs();
+    render();
+  });
+
+  /* render preview */
+  const previewCanvas = document.getElementById('previewCanvas');
+  const themeLabel = document.getElementById('themeLabel');
+  const matrixRain = document.getElementById('matrixRain');
+
+  function render(){
+    const bg = customOverride.bg || currentTheme.bg;
+    const text = customOverride.text || currentTheme.text;
+    const accent = customOverride.accent || currentTheme.accent;
+    const font = customOverride.font || currentTheme.font;
+
+    previewCanvas.dataset.theme = currentTheme.key;
+    previewCanvas.style.background = bg;
+    previewCanvas.style.color = text;
+    previewCanvas.style.fontFamily = font;
+
+    document.querySelectorAll('#previewCanvas .p-tag').forEach(el => el.style.borderColor = accent);
+    document.getElementById('pRole').style.color = accent;
+    const card = document.querySelector('#previewCanvas .p-card');
+    card.style.background = hexToRgba(accent, 0.12);
+    card.style.borderColor = accent;
+
+    themeLabel.textContent = 'THEME: ' + currentTheme.label.toUpperCase() + (isCustomized() ? ' (CUSTOM)' : '');
+
+    buildMatrixRain();
+  }
+
+  function isCustomized(){ return customOverride.font || customOverride.bg || customOverride.text || customOverride.accent; }
+
+  function hexToRgba(hex, a){
+    if (!hex.startsWith('#') || hex.length!==7) return 'rgba(128,128,128,'+a+')';
+    const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+    return `rgba(${r},${g},${b},${a})`;
+  }
+
+  function buildMatrixRain(){
+    matrixRain.innerHTML = '';
+    if (currentTheme.key !== 'matrix') return;
+    const chars = 'アカサタナ0123456789ABCDEF';
+    const cols = 9;
+    for (let i=0;i<cols;i++){
+      const span = document.createElement('span');
+      let str = '';
+      for (let j=0;j<24;j++) str += chars[Math.floor(Math.random()*chars.length)] + '\n';
+      span.textContent = str;
+      span.style.left = (i * (100/cols)) + '%';
+      span.style.animationDuration = (4 + Math.random()*4) + 's';
+      span.style.animationDelay = (-Math.random()*6) + 's';
+      matrixRain.appendChild(span);
+    }
+  }
+
+  render();
+
+  /* resume upload */
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const fileName = document.getElementById('fileName');
+  const statusLabel = document.getElementById('statusLabel');
+  const chromeUrl = document.getElementById('chromeUrl');
+  const pName = document.getElementById('pName');
+  let uploadedFile = null;
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+  ['dragover','dragenter'].forEach(evt => dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.classList.add('drag-over'); }));
+  ['dragleave','drop'].forEach(evt => dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.classList.remove('drag-over'); }));
+  dropzone.addEventListener('drop', e => { if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
+
+  function handleFile(file){
+    if (!file) return;
+    uploadedFile = file;
+    fileName.textContent = file.name;
+    fileName.style.display = 'block';
+    statusLabel.textContent = 'FILE READY';
+    const first = file.name.split('.')[0].replace(/[_-]/g,' ');
+    pName.textContent = toTitleCase(first);
+    chromeUrl.textContent = first.toLowerCase().replace(/\s+/g,'') + '.refol.io';
+  }
+  function toTitleCase(s){ return s.replace(/\w\S*/g, t => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()); }
+
+  /* photo upload */
+  const photoDrop = document.getElementById('photoDrop');
+  const photoInput = document.getElementById('photoInput');
+  const photoPreview = document.getElementById('photoPreview');
+  const photoIcon = document.getElementById('photoIcon');
+  const photoLabel = document.getElementById('photoLabel');
+  const pAvatar = document.getElementById('pAvatar');
+
+  photoDrop.addEventListener('click', () => photoInput.click());
+  photoInput.addEventListener('change', e => handlePhoto(e.target.files[0]));
+  ['dragover','dragenter'].forEach(evt => photoDrop.addEventListener(evt, e => { e.preventDefault(); photoDrop.classList.add('drag-over'); }));
+  ['dragleave','drop'].forEach(evt => photoDrop.addEventListener(evt, e => { e.preventDefault(); photoDrop.classList.remove('drag-over'); }));
+  photoDrop.addEventListener('drop', e => { if (e.dataTransfer.files.length) handlePhoto(e.dataTransfer.files[0]); });
+
+  function handlePhoto(file){
+    if (!file || !file.type.startsWith('image/')) return;
+    const url = URL.createObjectURL(file);
+    photoPreview.src = url; photoPreview.style.display = 'block';
+    photoIcon.style.display = 'none'; photoLabel.style.display = 'none';
+    pAvatar.style.backgroundImage = `url(${url})`;
+    pAvatar.textContent = '';
+  }
+
+  /* generate flow */
+  const generateBtn = document.getElementById('generateBtn');
+  const btnLabel = document.getElementById('btnLabel');
+  const progressWrap = document.getElementById('progressWrap');
+  const progressSteps = document.querySelectorAll('.progress-step');
+
+  generateBtn.addEventListener('click', () => {
+    if (!uploadedFile){
+      statusLabel.textContent = 'UPLOAD A FILE FIRST';
+      dropzone.style.borderColor = '#B23A2E';
+      setTimeout(() => dropzone.style.borderColor = '', 1200);
+      return;
+    }
+    generateBtn.disabled = true;
+    btnLabel.textContent = 'GENERATING…';
+    progressWrap.style.display = 'block';
+    progressSteps.forEach(s => s.classList.remove('active','done'));
+    let i = 0;
+    const runStep = () => {
+      if (i > 0) progressSteps[i-1].classList.replace('active','done');
+      if (i < progressSteps.length){ progressSteps[i].classList.add('active'); i++; setTimeout(runStep, 650); }
+      else { btnLabel.textContent = 'DOWNLOAD SITE'; generateBtn.disabled = false; statusLabel.textContent = 'READY TO PUBLISH'; }
+    };
+    runStep();
+    // Integration point:
+    // const form = new FormData();
+    // form.append('resume', uploadedFile);
+    // form.append('photo', photoInput.files[0] || '');
+    // form.append('type', document.querySelector('#typeChips .chip.active').textContent);
+    // form.append('theme', currentTheme.key);
+    // form.append('customOverride', JSON.stringify(customOverride));
+    // fetch('/api/generate', { method:'POST', body: form }).then(...)
+  });
+</script>
+
+</body>
+</html>
